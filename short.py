@@ -31,6 +31,7 @@ def post(url, data, headers):
 def generate():
     provider = env.get("AI_PROVIDER") or "gemini"
     base, default = {
+        "litellm": ("https://lite-llm-js.vercel.app/v1", "gemini-3.5-flash"),
         "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
         "grok": ("https://api.x.ai/v1", "grok-3-mini"),
         "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
@@ -46,8 +47,13 @@ def generate():
     text only, spell out symbols. No stage directions or markdown."""
     payload = {"model": env.get("AI_MODEL") or default,
                "messages": [{"role": "user", "content": prompt}]}
-    result = post(base + "/chat/completions", json.dumps(payload).encode(),
-                  {"Authorization": "Bearer " + env["AI_KEY"], "Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if provider == "litellm":
+        headers["X-Model-Name"] = payload["model"]
+        headers["Authorization"] = "Bearer " + env["LITELLM_KEY"]
+    else:
+        headers["Authorization"] = "Bearer " + env["AI_KEY"]
+    result = post(base + "/chat/completions", json.dumps(payload).encode(), headers)
     raw = result["choices"][0]["message"]["content"].strip()
     return json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```"))
 
