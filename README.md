@@ -6,7 +6,7 @@ Download the short artifact for the MP4 and transcript.
 
 ## Configure
 
-For the Vercel proxy, set the Actions variable `AI_PROVIDER=litellm` and save the proxy master bearer token as the Actions secret `LITELLM_KEY` (without the Bearer prefix). Leave `AI_MODEL` blank for `gemini-3.5-flash` or select a chat pool from https://lite-llm-js.vercel.app/v1/models. Run preview first. Prompts and topics go to the proxy. Direct provider keys are unused in this mode.
+LiteLLM is currently available locally only. The Actions workflow does not pass the proxy token. For a local preview set environment variables `MODE=preview`, `AI_PROVIDER=litellm`, and `LITELLM_KEY` (proxy token without the Bearer prefix) before running `python short.py`. Leave `AI_MODEL` blank for `gemini-3.5-flash` or select a chat pool from https://lite-llm-js.vercel.app/v1/models. Run preview first. Prompts and topics go to the proxy. Direct provider keys are unused in this mode.
 
 ### Direct providers
 
