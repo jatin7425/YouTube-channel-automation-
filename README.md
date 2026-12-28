@@ -6,6 +6,10 @@ Download the short artifact for the MP4 and transcript.
 
 ## Configure
 
+For the Vercel proxy, set the Actions variable `AI_PROVIDER=litellm` and save the proxy master bearer token as the Actions secret `LITELLM_KEY` (without the Bearer prefix). Leave `AI_MODEL` blank for `gemini-3.5-flash` or select a chat pool from https://lite-llm-js.vercel.app/v1/models. Run preview first. Prompts and topics go to the proxy. Direct provider keys are unused in this mode.
+
+### Direct providers
+
 In Settings → Secrets and variables → Actions, add repository secret AI_KEY for
 one provider. Set variable AI_PROVIDER to gemini (default), grok or openrouter.
 Set AI_MODEL to a chat model ID currently available to your account if needed.
