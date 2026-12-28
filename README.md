@@ -46,11 +46,14 @@ Run preview to generate a video without uploading. AI calls can cost money.
    configure OAuth consent and add the youtube.upload scope. Add your Google
    account as a test user if testing. Create a Desktop app OAuth client and
    download its JSON as client_secret.json beside authorize.py on your computer.
-2. In a local Python environment run `python -m pip install google-auth-oauthlib`
-   then `python authorize.py`. Choose the intended channel. Keep credentials
-   private. Paste the complete Desktop app JSON into repository secret YT_CLIENT_JSON.
-   This takes precedence over legacy YT_CLIENT_ID and YT_CLIENT_SECRET. Save the contents of
-   refresh_token.txt as YT_REFRESH_TOKEN. Remove local credential files securely.
+2. Install GitHub CLI, run `gh auth login` and install `python -m pip install google-auth-oauthlib`.
+   Run `python authorize.py --github` locally. Select the intended channel and approve uploads.
+   This replaces YT_CLIENT_JSON and YT_REFRESH_TOKEN in jatin7425/YouTube-channel-automation-
+   via standard input without writing the token to disk. The two updates are sequential.
+   If interrupted, rerun before uploading. Use `--client PATH` for a different JSON path.
+   Each upload exchanges the stored refresh token for a fresh access token. Reauthorize
+   if Google revokes or expires the grant. Without --github the script writes refresh_token.txt
+   for manual setup instead. Keep all credentials private.
 3. Run private and check YouTube Studio. For unattended use, external OAuth apps
    in Testing generally lose refresh access after seven days. Move to Production
    and authorize again, completing Google's verification requirements as applicable.

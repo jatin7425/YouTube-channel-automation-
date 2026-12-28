@@ -22,3 +22,19 @@ class Credentials(unittest.TestCase):
             env["YT_CLIENT_JSON"] = raw
             with self.assertRaisesRegex(ValueError, "YT_CLIENT_JSON"):
                 youtube_credentials()
+
+
+class Persistence(unittest.TestCase):
+    @patch("authorize.subprocess.run")
+    def test_secret_storage(self, run):
+        from authorize import persist, REPO
+        with self.assertRaises(RuntimeError):
+            persist("client-data", None)
+        run.assert_not_called()
+        persist("client-data", "token-data")
+        self.assertEqual(run.call_count, 2)
+        for call, name, value in zip(run.call_args_list,
+                                     ["YT_CLIENT_JSON", "YT_REFRESH_TOKEN"],
+                                     ["client-data", "token-data"]):
+            self.assertEqual(call.args[0], ["gh", "secret", "set", name, "--repo", REPO])
+            self.assertEqual(call.kwargs, dict(input=value, text=True, check=True))
