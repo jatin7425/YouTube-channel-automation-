@@ -1,0 +1,10 @@
+*.json
+*.txt
+*.wav
+*.mp4
+*.png
+__pycache__/
+.venv/
+
+__pycache__/
+models/
