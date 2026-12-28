@@ -1,0 +1,53 @@
+name: Daily Short
+on:
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [demo, preview, private, public]
+        default: demo
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: daily-short
+  cancel-in-progress: false
+jobs:
+  produce:
+    if: github.event_name == 'workflow_dispatch' || (vars.AUTO_PUBLISH == 'true' && github.run_attempt == 1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng libsndfile1
+          python -m pip install -r requirements.in
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: speech-v1-${{ runner.os }}-${{ hashFiles('voice.py') }}
+      - run: python short.py
+        env:
+          VOICE: ${{ vars.VOICE }}
+          MODE: ${{ inputs.mode || 'public' }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          TOPICS: ${{ vars.TOPICS }}
+          AI_KEY: ${{ secrets.AI_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: short
+          path: |
+            short.mp4
+            script.json
+          retention-days: 7
