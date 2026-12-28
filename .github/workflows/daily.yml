@@ -6,7 +6,7 @@ on:
     inputs:
       content:
         type: choice
-        options: [rotate, emoji, math, trivia, memory, reaction, scramble, sequence, difference, code, education]
+        options: [rotate, emoji, math, trivia, memory, reaction, scramble, sequence, difference, code, education, mythology, random facts]
         default: rotate
         required: true
       mode:
