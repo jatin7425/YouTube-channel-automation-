@@ -125,9 +125,26 @@ def render(lines):
         raise ValueError("Short outside 5–60 second range")
 
 
+def youtube_credentials():
+    raw = env.get("YT_CLIENT_JSON", "").strip()
+    if raw:
+        try:
+            client = json.loads(raw)["installed"]
+            values = client["client_id"], client["client_secret"]
+        except (ValueError, KeyError, TypeError):
+            raise ValueError("YT_CLIENT_JSON must contain the complete Desktop app JSON") from None
+    else:
+        values = env.get("YT_CLIENT_ID"), env.get("YT_CLIENT_SECRET")
+    if not all(isinstance(v, str) and v.strip() for v in values):
+        raise ValueError("Missing OAuth client ID or secret. Check YT_CLIENT_JSON")
+    token = env.get("YT_REFRESH_TOKEN", "").strip()
+    if not token:
+        raise ValueError("Missing YT_REFRESH_TOKEN. Run authorize.py locally")
+    return dict(client_id=values[0], client_secret=values[1], refresh_token=token)
+
+
 def upload(script, privacy):
-    form = urllib.parse.urlencode(dict(grant_type="refresh_token", client_id=env["YT_CLIENT_ID"],
-        client_secret=env["YT_CLIENT_SECRET"], refresh_token=env["YT_REFRESH_TOKEN"]))
+    form = urllib.parse.urlencode(dict(grant_type="refresh_token", **youtube_credentials()))
     token = post("https://oauth2.googleapis.com/token", form.encode(), {})["access_token"]
     metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "24" if "game" in script else "27",
         "description": " ".join(script["lines"])+"\n\nSynthetic narration."},

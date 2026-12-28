@@ -7,7 +7,7 @@ Download the short artifact for the MP4 and transcript.
 ## Game channel setup
 
 1. Use **demo** with a content selection. Games use local synthetic voices and generated artwork. No API keys, external footage, database or paid AI subscription needed. The first run downloads the voice model.
-2. Follow **YouTube authorization** below and add the three repository secrets. Run **private** once and check the result in YouTube Studio.
+2. Follow **YouTube authorization** below and add the two repository secrets. Run **private** once and check the result in YouTube Studio.
 3. Set Actions variable `AUTO_PUBLISH=true` to enable daily public uploads at 14:17 UTC (19:47 IST). Remove it to pause. Manual public runs upload immediately regardless of this variable.
 4. The optional repository variable `CONTENT` defaults to `rotate`. This cycles through nine games by UTC date. Set it to one game to pin the format. Manual runs use the content dropdown instead. Optional `VOICE` defaults to `am_michael`.
 
@@ -48,8 +48,8 @@ Run preview to generate a video without uploading. AI calls can cost money.
    download its JSON as client_secret.json beside authorize.py on your computer.
 2. In a local Python environment run `python -m pip install google-auth-oauthlib`
    then `python authorize.py`. Choose the intended channel. Keep credentials
-   private. Add installed.client_id and installed.client_secret from the JSON
-   as repository secrets YT_CLIENT_ID and YT_CLIENT_SECRET. Save the contents of
+   private. Paste the complete Desktop app JSON into repository secret YT_CLIENT_JSON.
+   This takes precedence over legacy YT_CLIENT_ID and YT_CLIENT_SECRET. Save the contents of
    refresh_token.txt as YT_REFRESH_TOKEN. Remove local credential files securely.
 3. Run private and check YouTube Studio. For unattended use, external OAuth apps
    in Testing generally lose refresh access after seven days. Move to Production

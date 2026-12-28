@@ -47,6 +47,7 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL }}
           TOPICS: ${{ vars.TOPICS }}
           AI_KEY: ${{ secrets.AI_KEY }}
+          YT_CLIENT_JSON: ${{ secrets.YT_CLIENT_JSON }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
