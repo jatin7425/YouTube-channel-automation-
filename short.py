@@ -1,0 +1,147 @@
+import datetime
+import json
+import os
+import subprocess
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+from voice import narrate
+from PIL import Image, ImageDraw, ImageFont
+
+env = os.environ
+day = datetime.datetime.now(datetime.timezone.utc).date()
+sample = {"title": "Why retries can charge you twice", "lines": [
+    "Your payment timed out. Did the store get your money?",
+    "The bank may have approved it before the connection dropped.",
+    "Trying again could create a second charge.",
+    "Instead, give each purchase a unique key.",
+    "Reuse that same key every time you retry.",
+    "A server that supports this can return the original result.",
+    "That's called idempotency. One purchase, one charge."]}
+
+
+def post(url, data, headers):
+    request = urllib.request.Request(url, data, headers)
+    with urllib.request.urlopen(request, timeout=180) as response:
+        return json.load(response)
+
+
+def generate():
+    provider = env.get("AI_PROVIDER") or "gemini"
+    base, default = {
+        "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+        "grok": ("https://api.x.ai/v1", "grok-3-mini"),
+        "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
+    }[provider]
+    topics = (env.get("TOPICS") or "software engineering|test automation|database design|developer productivity").split("|")
+    topic = topics[day.toordinal() % len(topics)]
+    prompt = f"""Write one original English educational Short about {topic}.
+    Use {day} as a variation seed. Choose one narrow evergreen lesson.
+    Start with a question, give a concrete example and a useful takeaway.
+    Avoid unverifiable claims, unsafe advice, promotions and invented statistics.
+    Return only JSON with title (under 85 characters) and lines (6 to 8 spoken
+    sentences, 6 to 12 words each, maximum 75 characters each). Plain English
+    text only, spell out symbols. No stage directions or markdown."""
+    payload = {"model": env.get("AI_MODEL") or default,
+               "messages": [{"role": "user", "content": prompt}]}
+    result = post(base + "/chat/completions", json.dumps(payload).encode(),
+                  {"Authorization": "Bearer " + env["AI_KEY"], "Content-Type": "application/json"})
+    raw = result["choices"][0]["message"]["content"].strip()
+    return json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```"))
+
+
+def validate(script):
+    lines = script["lines"]
+    title = script["title"]
+    if not isinstance(lines, list) or not 6 <= len(lines) <= 8:
+        raise ValueError("Expected 6 to 8 sentences")
+    for s in [title, *lines]:
+        if not isinstance(s, str) or not s.strip() or len(s) > 90 or not s.isprintable() or set("<>") & set(s):
+            raise ValueError("Invalid title or sentence")
+
+
+def card(line, i, count):
+    img = Image.new("RGB", (1080, 1920), "#10182c")
+    d = ImageDraw.Draw(img)
+    mint = "#68f2c5"
+    def font(size):
+        return ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+    for x in range(80, 1020, 40):
+        for y in range(230, 1600, 40):
+            d.point((x, y), "#475475")
+    d.text((90, 270), "DAILY   /   NOTES", mint, font(34))
+    d.text((90, 390), f"{i+1:02}", mint, font(155))
+    for j in range(count):
+        x = 90 + j * 840 // count
+        d.rounded_rectangle((x, 625, x+840//count-14, 637), 6, mint if j <= i else "#354261")
+    for size in range(84, 24, -2):
+        face = font(size)
+        rows = [""]
+        for word in line.split():
+            candidate = (rows[-1]+" "+word).strip()
+            if rows[-1] and face.getlength(candidate) > 840:
+                rows.append(word)
+            else:
+                rows[-1] = candidate
+        if len(rows)*size*1.3 < 730 and all(face.getlength(r) <= 840 for r in rows):
+            break
+    else:
+        raise ValueError("Caption too wide")
+    for j, row in enumerate(rows):
+        d.text((90, 740+j*size*1.3), row, mint if j == len(rows)-1 else "white", face)
+    img.save("card.png")
+
+
+def ffmpeg(*args):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True)
+
+
+def render(lines):
+    narrate(lines)
+    clips = []
+    for i, line in enumerate(lines):
+        card(line, i, len(lines))
+        ffmpeg("-i", f"voice{i}.wav", "-af",
+               "apad=pad_dur=0.32", "speech.wav")
+        name = f"scene{i}.mp4"
+        ffmpeg("-loop", "1", "-framerate", "24", "-i", "card.png", "-i", "speech.wav",
+               "-vf", "fade=in:d=0.14", "-c:v", "libx264", "-preset", "veryfast",
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-shortest", name)
+        clips.append("file " + name)
+    Path("clips.txt").write_text("\n".join(clips))
+    ffmpeg("-f", "concat", "-i", "clips.txt", "-c", "copy", "-movflags", "+faststart", "short.mp4")
+    duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+        "format=duration", "-of", "csv=p=0", "short.mp4"]))
+    if not 5 < duration <= 60:
+        raise ValueError("Short outside 5–60 second range")
+
+
+def upload(script, privacy):
+    form = urllib.parse.urlencode(dict(grant_type="refresh_token", client_id=env["YT_CLIENT_ID"],
+        client_secret=env["YT_CLIENT_SECRET"], refresh_token=env["YT_REFRESH_TOKEN"]))
+    token = post("https://oauth2.googleapis.com/token", form.encode(), {})["access_token"]
+    metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "27",
+        "description": " ".join(script["lines"])+"\n\nAI-assisted script and synthetic narration."},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
+    boundary = uuid.uuid4().hex
+    sep = b"--"+boundary.encode()
+    body = (sep+b'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+            +json.dumps(metadata).encode()+b"\r\n"+sep+b"\r\nContent-Type: video/mp4\r\n\r\n"
+            +Path("short.mp4").read_bytes()+b"\r\n"+sep+b"--\r\n")
+    result = post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status",
+                  body, {"Authorization": "Bearer "+token, "Content-Type": "multipart/related; boundary="+boundary})
+    print("https://youtu.be/"+result["id"], result["status"]["privacyStatus"])
+
+
+if __name__ == "__main__":
+    mode = env.get("MODE", "demo")
+    if mode not in ("demo", "preview", "private", "public"):
+        raise ValueError("Unknown mode")
+    data = sample if mode == "demo" else generate()
+    validate(data)
+    Path("script.json").write_text(json.dumps(data, indent=2))
+    render(data["lines"])
+    if mode in ("private", "public"):
+        upload(data, mode)
