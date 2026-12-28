@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from voice import narrate
+import mythology
 from games import HOOKS, generate_game, render_game
 from PIL import Image, ImageDraw, ImageFont
 
@@ -29,7 +30,7 @@ def post(url, data, headers):
         return json.load(response)
 
 
-def generate():
+def generate(custom_prompt=None):
     provider = env.get("AI_PROVIDER") or "gemini"
     base, default = {
         "litellm": ("https://lite-llm-js.vercel.app/v1", "gemini-3.5-flash"),
@@ -46,6 +47,7 @@ def generate():
     Return only JSON with title (under 85 characters) and lines (6 to 8 spoken
     sentences, 6 to 12 words each, maximum 75 characters each). Plain English
     text only, spell out symbols. No stage directions or markdown."""
+    prompt = custom_prompt or prompt
     payload = {"model": env.get("AI_MODEL") or default,
                "messages": [{"role": "user", "content": prompt}]}
     headers = {"Content-Type": "application/json"}
@@ -57,6 +59,19 @@ def generate():
     result = post(base + "/chat/completions", json.dumps(payload).encode(), headers)
     raw = result["choices"][0]["message"]["content"].strip()
     return json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```"))
+
+
+def retell(lines, tradition):
+    result = generate(f"""Retell this {tradition} traditional narrative in natural spoken English.
+    Preserve each scene's meaning, order and named figures. Keep attribution and variants.
+    No new facts, dialogue, invented motives or claims about historical events.
+    Start with a vivid question. Return only JSON with a short title and exactly six
+    lines in an array called lines. Each line under 85 characters. Source scenes:
+    {json.dumps(lines)}""")
+    validate(result)
+    if len(result["lines"]) != 6 or any(len(s.split())<3 for s in result["lines"]):
+        raise ValueError("Expected six complete mythology scenes")
+    return result["lines"]
 
 
 def validate(script):
@@ -147,7 +162,7 @@ def upload(script, privacy):
     form = urllib.parse.urlencode(dict(grant_type="refresh_token", **youtube_credentials()))
     token = post("https://oauth2.googleapis.com/token", form.encode(), {})["access_token"]
     metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "24" if "game" in script else "27",
-        "description": " ".join(script["lines"])+"\n\nSynthetic narration."},
+        "description": (script.get("description") or " ".join(script["lines"]))+"\n\nSynthetic narration."},
         "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
     boundary = uuid.uuid4().hex
     sep = b"--"+boundary.encode()
@@ -164,9 +179,13 @@ if __name__ == "__main__":
     if mode not in ("demo", "preview", "private", "public"):
         raise ValueError("Unknown mode")
     kind = env.get("CONTENT") or "rotate"
-    if kind == "rotate":
+    if kind == "games":
         kind = list(HOOKS)[day.toordinal() % len(HOOKS)]
-    if kind == "education":
+    if kind in mythology.MODES:
+        rewrite = retell if mode != "demo" and env.get("MYTH_AI") == "true" else None
+        data = mythology.episode(kind, day, env.get("MYTH_TOPIC", ""), rewrite)
+        mythology.render(data)
+    elif kind in ("education", "random facts"):
         data = sample if mode == "demo" else generate()
         validate(data)
         render(data["lines"])

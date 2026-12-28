@@ -6,9 +6,14 @@ on:
     inputs:
       content:
         type: choice
-        options: [rotate, emoji, math, trivia, memory, reaction, scramble, sequence, difference, code, education, mythology, random facts]
+        options: [rotate, mythology_rotate, story, myth_quiz, compare, games, emoji, math, trivia, memory, reaction, scramble, sequence, difference, code, education, mythology, random facts]
         default: rotate
         required: true
+      topic:
+        description: Story or myth_quiz subject (optional)
+        type: choice
+        options: [auto, Amaterasu, Odin, Krishna, Noah, Chang, Prometheus, Ra, Sun_Wukong, Thor, Orpheus]
+        default: auto
       mode:
         type: choice
         options: [demo, preview, private, public]
@@ -37,10 +42,17 @@ jobs:
         with:
           path: models
           key: speech-v1-${{ runner.os }}-${{ hashFiles('voice.py') }}
+      - uses: actions/cache@v4
+        with:
+          path: .media
+          key: stock-${{ hashFiles('media.json') }}-${{ inputs.content || vars.CONTENT || 'rotate' }}-${{ inputs.topic || 'auto' }}
+          restore-keys: stock-${{ hashFiles('media.json') }}-
       - run: python -m unittest
       - run: python short.py
         env:
           CONTENT: ${{ inputs.content || vars.CONTENT || 'rotate' }}
+          MYTH_TOPIC: ${{ inputs.topic != 'auto' && inputs.topic || '' }}
+          MYTH_AI: ${{ vars.MYTH_AI }}
           VOICE: ${{ vars.VOICE }}
           MODE: ${{ inputs.mode || 'public' }}
           AI_PROVIDER: ${{ vars.AI_PROVIDER }}

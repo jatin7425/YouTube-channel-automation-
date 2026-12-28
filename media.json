@@ -1,0 +1,90 @@
+{
+  "Amaterasu": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Amaterasu_cave_crop.jpg",
+    "sha256": "badd0782875f6484cad438e7cc7d72637675b51e2dc460c0185969db0b2acedc"
+  },
+  "Chang": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/The_Moon_Goddess_Chang_E_-_Unidentified_artist%2C_after_Tang_Yin.jpg",
+    "sha256": "82a97890e42d214480eab3bd2a288ab61d7ff43e12e40963556ff0f12d50a75e"
+  },
+  "Krishna": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Krishna_Holds_Up_Mount_Govardhan_%28MET_70694%29_cropped.png",
+    "sha256": "d649e08172aecdeac0e6c03b19fbe3137a28f4e029c863e3b735cce0e5ff8de3"
+  },
+  "Noah": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Noah%27s_Ark_by_Miskin.jpg",
+    "sha256": "9f99c2fc2fce9842d39c4189a0ae584a3ed791f9bce82430397295399a3258c5"
+  },
+  "Odin": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Georg_von_Rosen_-_Oden_som_vandringsman%2C_1886_%28Odin%2C_the_Wanderer%29.jpg",
+    "sha256": "2cacfbc63ca90aaac5a6bdd8165915854cbbac3f0613c5766c0d35e3b3f8652c"
+  },
+  "Orpheus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Charles_Fran%C3%A7ois_Jalabert_-_Nymphs_Listening_to_the_Songs_of_Orpheus_-_Walters_3737.jpg",
+    "sha256": "b4abae820f27e9c6b6314a26a6eb1017f07f22f3b39c507ecd1a4d3b19392eb4"
+  },
+  "Prometheus": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Heinrich_fueger_1817_prometheus_brings_fire_to_mankindFXD.jpg",
+    "sha256": "53754ab187e7798c85b0c72284bd35500b098d217a8ff061471d81c0bf6a7c9f"
+  },
+  "Ra": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Maler_der_Grabkammer_der_Nefertari_001.jpg",
+    "sha256": "935823149190e99ef50a5940adce82c27b0a3ac6c7059beef05b22a2f88d87bf"
+  },
+  "Sun_Wukong": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Xiyou.PNG",
+    "sha256": "aceccce7ed0774c8ef0e5027b4afdb87d30a79dab0673ecbed1e50031dc70525"
+  },
+  "Thor": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/A_painting_by_Max_Friedrich_Koch_-_Donar-Thor.jpg",
+    "sha256": "8668d33fb845f2da031e31faa00d5bd5eed6c89ac411e4968259c1c67fdde688"
+  },
+  "cave": {
+    "url": "https://videos.pexels.com/video-files/35061907/14852365_720_1280_30fps.mp4",
+    "sha256": "bc260c60dfdc67f20ca404abc3a459216ec285db6d2637a3aa28c1f571864a8e"
+  },
+  "desert": {
+    "url": "https://videos.pexels.com/video-files/40611183/17350610_720_1280_60fps.mp4",
+    "sha256": "0e8178a3ad75b74d5a490c807a9b17139d7823b7c50065572f31daa69e446570"
+  },
+  "fire": {
+    "url": "https://videos.pexels.com/video-files/25754152/11907038_2560_1440_30fps.mp4",
+    "sha256": "eb7467fb89df95d7ef3fd6fd9719362391d8d1ba715523e5859e550a5a4a6b92"
+  },
+  "forest": {
+    "url": "https://videos.pexels.com/video-files/38978881/16582759_720_1280_60fps.mp4",
+    "sha256": "c0b1aa72e34e7a35993a32b9277b00910199b24c079a8f3756460f479a93b0cc"
+  },
+  "lightning": {
+    "url": "https://videos.pexels.com/video-files/39130215/16651652_720_1280_30fps.mp4",
+    "sha256": "4a658186c38c500b79cadd59a2e728876920a4e13d278b5a70c02fab45fa995b"
+  },
+  "moon": {
+    "url": "https://videos.pexels.com/video-files/30782789/13166871_2560_1440_25fps.mp4",
+    "sha256": "6b1f4fd5b4c3464833ca1664d58adc168e778b8e25b55310162e991f3b09fde3"
+  },
+  "mountains": {
+    "url": "https://videos.pexels.com/video-files/32486336/13853122_720_1280_60fps.mp4",
+    "sha256": "bdd5be1c432a4e31f16c0fcde6043113714d5213b2eab6b289dbf4d565a2c602"
+  },
+  "ocean": {
+    "url": "https://videos.pexels.com/video-files/26616714/11975058_720_1280_30fps.mp4",
+    "sha256": "883dada65adeeb97428bbf6599b2485a28257a148897ef98eb3f265b315ac1c3"
+  },
+  "river": {
+    "url": "https://videos.pexels.com/video-files/33536363/14260286_720_1280_30fps.mp4",
+    "sha256": "1b865a71c2148c365016f694667372e97d22e58aa39ab3a549eee9803b5f5c40"
+  },
+  "snow": {
+    "url": "https://videos.pexels.com/video-files/36482353/15469456_720_1280_30fps.mp4",
+    "sha256": "c7fda96a9b1840f89b29a0efc0253f20dc40f4488ce13358f9d4cffddbbcb58c"
+  },
+  "stars": {
+    "url": "https://videos.pexels.com/video-files/25921138/11921034_2560_1440_24fps.mp4",
+    "sha256": "008c7994c68230e801f9a538f863a450bae935192c7068cc364ee7ea98f368bd"
+  },
+  "sunrise": {
+    "url": "https://videos.pexels.com/video-files/29119700/12580604_720_1280_30fps.mp4",
+    "sha256": "82dae56edcf281fe51acf5cf0ae8b1aa265aa037d536f1073afa685fb6b83bf2"
+  }
+}
