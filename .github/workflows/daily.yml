@@ -4,6 +4,11 @@ on:
     - cron: '17 14 * * *'
   workflow_dispatch:
     inputs:
+      content:
+        type: choice
+        options: [rotate, emoji, math, trivia, memory, reaction, scramble, sequence, difference, code, education]
+        default: rotate
+        required: true
       mode:
         type: choice
         options: [demo, preview, private, public]
@@ -32,8 +37,10 @@ jobs:
         with:
           path: models
           key: speech-v1-${{ runner.os }}-${{ hashFiles('voice.py') }}
+      - run: python -m unittest
       - run: python short.py
         env:
+          CONTENT: ${{ inputs.content || vars.CONTENT || 'rotate' }}
           VOICE: ${{ vars.VOICE }}
           MODE: ${{ inputs.mode || 'public' }}
           AI_PROVIDER: ${{ vars.AI_PROVIDER }}

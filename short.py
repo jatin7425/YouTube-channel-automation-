@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from voice import narrate
+from games import HOOKS, generate_game, render_game
 from PIL import Image, ImageDraw, ImageFont
 
 env = os.environ
@@ -128,8 +129,8 @@ def upload(script, privacy):
     form = urllib.parse.urlencode(dict(grant_type="refresh_token", client_id=env["YT_CLIENT_ID"],
         client_secret=env["YT_CLIENT_SECRET"], refresh_token=env["YT_REFRESH_TOKEN"]))
     token = post("https://oauth2.googleapis.com/token", form.encode(), {})["access_token"]
-    metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "27",
-        "description": " ".join(script["lines"])+"\n\nAI-assisted script and synthetic narration."},
+    metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "24" if "game" in script else "27",
+        "description": " ".join(script["lines"])+"\n\nSynthetic narration."},
         "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
     boundary = uuid.uuid4().hex
     sep = b"--"+boundary.encode()
@@ -145,9 +146,24 @@ if __name__ == "__main__":
     mode = env.get("MODE", "demo")
     if mode not in ("demo", "preview", "private", "public"):
         raise ValueError("Unknown mode")
-    data = sample if mode == "demo" else generate()
-    validate(data)
+    kind = env.get("CONTENT") or "rotate"
+    if kind == "rotate":
+        kind = list(HOOKS)[day.toordinal() % len(HOOKS)]
+    if kind == "education":
+        data = sample if mode == "demo" else generate()
+        validate(data)
+        render(data["lines"])
+    else:
+        data = generate_game(kind, day.isoformat())
+        render_game(data)
+    probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error",
+        "-show_streams", "-show_format", "-of", "json", "short.mp4"]))
+    streams = {v["codec_type"]: v for v in probe["streams"]}
+    video = streams["video"]
+    if (video["width"], video["height"]) != (1080, 1920) or not 5 < float(
+            probe["format"]["duration"]) <= 60 or abs(float(video["duration"]) -
+            float(streams["audio"]["duration"])) > 1:
+        raise ValueError("Invalid dimensions, duration or audio sync")
     Path("script.json").write_text(json.dumps(data, indent=2))
-    render(data["lines"])
     if mode in ("private", "public"):
         upload(data, mode)

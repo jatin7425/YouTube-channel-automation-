@@ -4,7 +4,31 @@ Enable GitHub Actions on the default branch.
 Open **Actions → Daily Short → Run workflow** and select **demo** for a credential-free test.
 Download the short artifact for the MP4 and transcript.
 
-## Configure
+## Game channel setup
+
+1. Use **demo** with a content selection. Games use local synthetic voices and generated artwork. No API keys, external footage, database or paid AI subscription needed. The first run downloads the voice model.
+2. Follow **YouTube authorization** below and add the three repository secrets. Run **private** once and check the result in YouTube Studio.
+3. Set Actions variable `AUTO_PUBLISH=true` to enable daily public uploads at 14:17 UTC (19:47 IST). Remove it to pause. Manual public runs upload immediately regardless of this variable.
+4. The optional repository variable `CONTENT` defaults to `rotate`. This cycles through nine games by UTC date. Set it to one game to pin the format. Manual runs use the content dropdown instead. Optional `VOICE` defaults to `am_michael`.
+
+| CONTENT | Viewer challenge |
+|---|---|
+| emoji | Find the one different face |
+| math | Solve arithmetic |
+| trivia | Answer general knowledge questions |
+| memory | Spot a missing light |
+| reaction | Pause with the ball inside the target |
+| difference | Compare two grids |
+| scramble | Unscramble a word using a hint |
+| sequence | Complete a number pattern |
+| code | Predict Python output |
+| education | Generate an educational script with an AI provider |
+
+Each game has three self-scored rounds. YouTube cannot record player input inside the MP4. The date determines the puzzles. Repeating a format on the same day repeats the video. Trivia and word banks are finite. Expand them in games.py for longer campaigns. Review the audience setting and originality before monetizing.
+
+Local demo on Linux after installing dependencies below: `CONTENT=memory MODE=demo python short.py`. Run `python -m unittest` for offline checks.
+
+## Optional AI configuration for education only
 
 LiteLLM is currently available locally only. The Actions workflow does not pass the proxy token. For a local preview set environment variables `MODE=preview`, `AI_PROVIDER=litellm`, and `LITELLM_KEY` (proxy token without the Bearer prefix) before running `python short.py`. Leave `AI_MODEL` blank for `gemini-3.5-flash` or select a chat pool from https://lite-llm-js.vercel.app/v1/models. Run preview first. Prompts and topics go to the proxy. Direct provider keys are unused in this mode.
 
@@ -15,6 +39,8 @@ one provider. Set variable AI_PROVIDER to gemini (default), grok or openrouter.
 Set AI_MODEL to a chat model ID currently available to your account if needed.
 Set TOPICS to English subjects separated by |, e.g. baking bread|making pasta.
 Run preview to generate a video without uploading. AI calls can cost money.
+
+## YouTube authorization
 
 1. Create a YouTube channel. In Google Cloud enable YouTube Data API v3,
    configure OAuth consent and add the youtube.upload scope. Add your Google
