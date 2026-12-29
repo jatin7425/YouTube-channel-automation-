@@ -9,6 +9,8 @@ import urllib.request
 import wave
 
 from PIL import Image, ImageDraw, ImageFont
+from subtitles import captions
+from soundtrack import mix
 from legends import CATALOG
 from voice import narrate
 from performance import cues, CUES
@@ -145,23 +147,6 @@ def overlay(data, i, text, countdown=None):
             write(y,choice,46,x=525,width=580)
         if countdown:
             write(1415,str(countdown),50,GOLD)
-    else:
-        size = 76 if i==0 else 61
-        while True:
-            font=ImageFont.truetype("DejaVuSerif.ttf",size)
-            rows=[""]
-            for word in text.split():
-                candidate=(rows[-1]+" "+word).strip()
-                if font.getlength(candidate)>844:
-                    rows.append(word)
-                else:
-                    rows[-1]=candidate
-            if len(rows)<=3:
-                break
-            size-=2
-        for j,row in enumerate(rows):
-            write(1326+int((j-(len(rows)-1)/2)*size*1.25),row,size,
-                  GOLD if j==len(rows)-1 else "white",True)
     n=len(data["lines"])
     for j in range(n):
         x=91+j*814//n
@@ -179,6 +164,8 @@ def render(data):
     arc = data["delivery"] = cues(data)
     data["narrator"] = narrate(data["lines"], arc)
     scenes=[]
+    durations=[]
+    data['captions']=[]
     for i,(line,key) in enumerate(zip(data["lines"],data["media"],strict=True)):
         wav=f"voice{i}.wav"
         with wave.open(wav) as sound:
@@ -186,7 +173,11 @@ def render(data):
         pause=4 if "choices" in data and i==2 else 0
         gap = 0 if data["narrator"] == "gemini" else CUES[arc[i]][1]
         frames=math.ceil((seconds+pause+gap)*24)
+        durations.append(frames/24)
         source=asset(key)
+        quiz = "choices" in data and i in (1,2,3)
+        data["captions"].append({"method":"quiz"} if quiz else captions(wav,line,frames/24))
+        subtitle_filter = "" if quiz else "ass=scene.ass,"
         if key in CATALOG:
             inputs=["-i",source]
             video=(f"scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
@@ -203,14 +194,11 @@ def render(data):
             inputs.extend(["-i",name])
             at=0 if not j else seconds+j-1
             graph+=f"[v{j}][{2+j}:v]overlay=enable='gte(t,{at})'[v{j+1}];"
-        graph+=f"[v{pause+1}]fade=in:d=0.12,format=yuv420p[out]"
+        graph+=f"[v{pause+1}]{subtitle_filter}fade=in:d=0.12,format=yuv420p[out]"
         scene=f"myth{i}.mp4"
         ff(*inputs,"-filter_complex",graph,"-map","[out]","-map","1:a","-af","apad",
            "-t",frames/24,"-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac",
            "-ar",48000,scene)
         scenes.append("file "+scene)
     Path("clips.txt").write_text("\n".join(scenes))
-    ff("-f","concat","-i","clips.txt","-c:v","copy",
-       "-af","highpass=f=75,acompressor=threshold=0.14:ratio=2:attack=15:release=160,"
-             "loudnorm=I=-16:TP=-1.8:LRA=8",
-       "-c:a","aac","-ar",48000,"-b:a","160k","-movflags","+faststart","short.mp4")
+    mix(data,durations)

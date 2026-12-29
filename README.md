@@ -109,3 +109,11 @@ For acting directions, add a Google AI Studio key as the Actions secret `GEMINI_
 If a speech request fails the entire narration switches to Kokoro, then Piper. Check `narrator` and `delivery` in script.json to verify the actual result. These settings are independent of MYTH_AI and do not change game or education narration.
 
 Gemini uses the Interactions API with per-scene style directions. Scene captions follow quiet gaps estimated from audio energy and script lengths. These are approximate sentence boundaries. Failed alignment triggers a complete local re-render. Rate-limit diagnostics omit raw responses and credentials.
+
+## V3 audio and dynamic captions
+
+World Legends stories, comparisons and mythology quizzes include a bundled original instrumental score and four sound effects created with Sound. The score fades and ducks under the voice. Scene accents play at most once per effect. The workflow uses these files locally and needs no music account.
+
+Spoken English captions use the [quantized Wav2Vec2 model](https://huggingface.co/Xenova/wav2vec2-base-960h) to align the script to each recording on CPU. The first download is cached with the narrator models. The active word turns gold. The three interactive quiz screens keep the question and choices visible. If alignment fails, subtitles use estimated timing. Check the captions, effects and narrator fields of script.json after a demo. Pronunciations and scene boundaries may affect accuracy.
+
+Use **demo** explicitly to preview without uploading. Local rendering requires FFmpeg with libass enabled.
