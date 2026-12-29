@@ -17,7 +17,7 @@ on:
       mode:
         type: choice
         options: [demo, preview, private, public]
-        default: demo
+        default: public
         required: true
 permissions:
   contents: read
