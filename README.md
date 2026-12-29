@@ -99,3 +99,11 @@ For long-term use, store published topics and video IDs in durable storage,
 check pending uploads before retrying, use vetted sources and skip questionable
 scripts. Monitor quota, billing, copyright claims and channel policy notices.
 Repeated templated content may be ineligible for monetization.
+
+## World Legends narration
+
+The default Kokoro voice changes tempo and pause length by scene. The final mix targets −16 LUFS with a −1.8 dBTP ceiling. Piper is the offline backup once models are cached. No extra account is required.
+
+For acting directions, add a Google AI Studio key as the Actions secret `GEMINI_TTS_KEY` and set variable `TTS_ENGINE=gemini`. Optional variables `TTS_VOICE` (default `Charon`) and `TTS_MODEL` (default `gemini-2.5-flash-preview-tts`) select a supported Google speech voice and model. This sends one request per scene including demos, subject to Google's charges and quotas. Preview before publishing. To disable it, unset TTS_ENGINE.
+
+If a speech request fails the entire narration switches to Kokoro, then Piper. Check `narrator` and `delivery` in script.json to verify the actual result. These settings are independent of MYTH_AI and do not change game or education narration.

@@ -1,5 +1,6 @@
 """Generate one WAV per scene, keeping one narrator for the entire video."""
 import os
+from performance import CUES, gemini
 from pathlib import Path
 import urllib.request
 import wave
@@ -21,18 +22,19 @@ def model(base, name):
     return str(path)
 
 
-def kokoro(lines):
+def kokoro(lines, arc=None):
     import soundfile
     from kokoro_onnx import Kokoro
 
     engine = Kokoro(model(KOKORO, "kokoro-v1.0.onnx"), model(KOKORO, "voices-v1.0.bin"))
     for i, line in enumerate(lines):
         samples, rate = engine.create(line, voice=os.getenv("VOICE") or "am_michael",
-                                      speed=1.05, lang="en-us")
+                                      speed=CUES[arc[i]][0] if arc else 1.05, lang="en-us")
         soundfile.write(f"voice{i}.wav", samples, rate)
 
 
-def piper(lines):
+def piper(lines, arc=None):
+    from piper.config import SynthesisConfig
     from piper import PiperVoice
 
     name = "en_US-lessac-medium.onnx"
@@ -40,19 +42,26 @@ def piper(lines):
     engine = PiperVoice.load(model(PIPER, name))
     for i, line in enumerate(lines):
         with wave.open(f"voice{i}.wav", "wb") as output:
-            engine.synthesize_wav(line, output)
+            engine.synthesize_wav(line, output, syn_config=SynthesisConfig(
+                length_scale=1 / CUES[arc[i]][0] if arc else 1.0))
 
 
-def narrate(lines):
-    for engine in (kokoro, piper):
+def narrate(lines, arc=None):
+    engines = (kokoro, piper)
+    if arc:
+        if len(arc) != len(lines):
+            raise ValueError("Missing scene direction")
+        if os.environ.get("TTS_ENGINE") == "gemini":
+            engines = (gemini, kokoro, piper)
+    for engine in engines:
         try:
-            engine(lines)
+            engine(lines, arc)
             for i in range(len(lines)):
                 with wave.open(f"voice{i}.wav") as f:
                     if f.getnframes() < f.getframerate() // 4:
                         raise ValueError("Missing speech")
             print("Narration engine", engine.__name__)
-            return
+            return engine.__name__
         except Exception as error:
             print("Narration failed", engine.__name__, type(error).__name__, str(error)[:180])
-    raise RuntimeError("Both voice engines failed. Upload cancelled.")
+    raise RuntimeError("All voice engines failed. Upload cancelled.")

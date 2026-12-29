@@ -54,6 +54,10 @@ jobs:
           MYTH_TOPIC: ${{ inputs.topic != 'auto' && inputs.topic || '' }}
           MYTH_AI: ${{ vars.MYTH_AI }}
           VOICE: ${{ vars.VOICE }}
+          TTS_ENGINE: ${{ vars.TTS_ENGINE }}
+          TTS_MODEL: ${{ vars.TTS_MODEL }}
+          TTS_VOICE: ${{ vars.TTS_VOICE }}
+          GEMINI_TTS_KEY: ${{ secrets.GEMINI_TTS_KEY }}
           MODE: ${{ inputs.mode || 'public' }}
           AI_PROVIDER: ${{ vars.AI_PROVIDER }}
           AI_MODEL: ${{ vars.AI_MODEL }}

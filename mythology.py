@@ -11,6 +11,7 @@ import wave
 from PIL import Image, ImageDraw, ImageFont
 from legends import CATALOG
 from voice import narrate
+from performance import cues, CUES
 
 MEDIA = json.loads(Path(__file__).with_name("media.json").read_text())
 MODES = ("rotate", "mythology", "mythology_rotate", "story", "myth_quiz", "compare")
@@ -175,14 +176,15 @@ def ff(*args):
 def render(data):
     if len(data["lines"]) != len(data["media"]):
         raise ValueError("Scene and narration counts differ")
-    narrate(data["lines"])
+    arc = data["delivery"] = cues(data)
+    data["narrator"] = narrate(data["lines"], arc)
     scenes=[]
     for i,(line,key) in enumerate(zip(data["lines"],data["media"],strict=True)):
         wav=f"voice{i}.wav"
         with wave.open(wav) as sound:
             seconds=sound.getnframes()/sound.getframerate()
         pause=4 if "choices" in data and i==2 else 0
-        frames=math.ceil((seconds+pause+.18)*24)
+        frames=math.ceil((seconds+pause+CUES[arc[i]][1])*24)
         source=asset(key)
         if key in CATALOG:
             inputs=["-i",source]
@@ -207,4 +209,7 @@ def render(data):
            "-ar",48000,scene)
         scenes.append("file "+scene)
     Path("clips.txt").write_text("\n".join(scenes))
-    ff("-f","concat","-i","clips.txt","-c","copy","-movflags","+faststart","short.mp4")
+    ff("-f","concat","-i","clips.txt","-c:v","copy",
+       "-af","highpass=f=75,acompressor=threshold=0.14:ratio=2:attack=15:release=160,"
+             "loudnorm=I=-16:TP=-1.8:LRA=8",
+       "-c:a","aac","-ar",48000,"-b:a","160k","-movflags","+faststart","short.mp4")
