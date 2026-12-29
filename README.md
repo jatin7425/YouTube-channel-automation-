@@ -6,7 +6,16 @@ Download the short artifact for the MP4 and transcript.
 
 ## World Legends
 
-The default `rotate`, `mythology` and `mythology_rotate` all follow the same UTC calendar. The 25-day cycle includes ten English stories, ten quizzes and five thematic comparisons. Topics cover Japanese, Chinese, Hindu, Norse, Greek, biblical and Egyptian traditions. The cycle repeats. Expand the catalog and schedule before the next cycle to avoid reuploads. There is no persistent upload history.
+The default `rotate`, `mythology` and `mythology_rotate` scan the catalog from today's UTC slot. Each upload skips reserved and uploaded titles, preferring less-used subjects. The catalog contains ten stories, ten quizzes and five comparisons. Story and quiz are separate formats. Previously uploaded subjects can appear in another format.
+
+### Upload history
+
+The workflow needs GitHub Actions **Contents: write** on the repository to update `history.json` on the separate `shorts-history` branch. No new secrets are required. Keep that branch intact. This history covers tracked uploads from this repository, not unrelated YouTube uploads. It was seeded with five public receipts from Dec 28–29, 2026.
+
+- A private or public run reserves the episode before sending video bytes and records the receipt after acceptance. A failed reservation or missing history stops the upload. Private uploads also count, so publish a private test from Studio if you want it public.
+- Demo and preview never write history. Use demo to replay an explicit topic. An already-used pinned topic or exhausted catalog stops the upload. Add new episodes to expand the selection. A rewrite or different voice does not reset it.
+- If a run dies after reserving, check Studio before clearing a pending record. Only remove the matching entry on shorts-history if you confirmed no video exists. Existing uploads are never deleted.
+- Start a new workflow run for the next episode. Avoid rerunning old commits, which can still use the original workflow without history.
 
 For a first preview choose **story → Amaterasu → demo**. The topic dropdown applies to story and myth_quiz. Use **private** to test a YouTube upload. Manual **public** uploads immediately.
 
@@ -93,11 +102,7 @@ Run python short.py for the offline demo in a clean working directory.
 The renderer overwrites temporary media. The voice is English and synthetic.
 
 Schedules can be delayed or missed. Enable GitHub Actions failure notifications.
-Check Studio before repeating a failed upload. This starter skips scheduled reruns
-but has no persistent history, fact checking, analytics or duplicate detection.
-For long-term use, store published topics and video IDs in durable storage,
-check pending uploads before retrying, use vetted sources and skip questionable
-scripts. Monitor quota, billing, copyright claims and channel policy notices.
+Check Studio before repeating a failed upload. Monitor quota, billing, copyright claims and channel policy notices.
 Repeated templated content may be ineligible for monetization.
 
 ## World Legends narration

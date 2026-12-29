@@ -20,13 +20,13 @@ on:
         default: public
         required: true
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: daily-short
   cancel-in-progress: false
 jobs:
   produce:
-    if: github.event_name == 'workflow_dispatch' || (vars.AUTO_PUBLISH == 'true' && github.run_attempt == 1)
+    if: github.run_attempt == 1 && (github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

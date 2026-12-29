@@ -9,6 +9,7 @@ from pathlib import Path
 
 from voice import narrate
 import mythology
+from history import Ledger, next_episode
 from games import HOOKS, generate_game, render_game
 from PIL import Image, ImageDraw, ImageFont
 
@@ -158,7 +159,7 @@ def youtube_credentials():
     return dict(client_id=values[0], client_secret=values[1], refresh_token=token)
 
 
-def upload(script, privacy):
+def upload(script, privacy, ledger):
     form = urllib.parse.urlencode(dict(grant_type="refresh_token", **youtube_credentials()))
     token = post("https://oauth2.googleapis.com/token", form.encode(), {})["access_token"]
     metadata = {"snippet": {"title": script["title"]+" #Shorts", "categoryId": "24" if "game" in script else "27",
@@ -169,21 +170,31 @@ def upload(script, privacy):
     body = (sep+b'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
             +json.dumps(metadata).encode()+b"\r\n"+sep+b"\r\nContent-Type: video/mp4\r\n\r\n"
             +Path("short.mp4").read_bytes()+b"\r\n"+sep+b"--\r\n")
+    ledger.reserve(script, privacy)
     result = post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status",
                   body, {"Authorization": "Bearer "+token, "Content-Type": "multipart/related; boundary="+boundary})
-    print("https://youtu.be/"+result["id"], result["status"]["privacyStatus"])
+    print("https://youtu.be/"+result["id"], result["status"]["privacyStatus"], flush=True)
+    ledger.complete(script, result)
 
 
 if __name__ == "__main__":
     mode = env.get("MODE", "demo")
     if mode not in ("demo", "preview", "private", "public"):
         raise ValueError("Unknown mode")
+    publishing = mode in ("private", "public")
+    ledger = Ledger() if publishing or env.get("GITHUB_ACTIONS") else None
+    used = ledger.entries if ledger else {}
     kind = env.get("CONTENT") or "rotate"
     if kind == "games":
         kind = list(HOOKS)[day.toordinal() % len(HOOKS)]
     if kind in mythology.MODES:
         rewrite = retell if mode != "demo" and env.get("MYTH_AI") == "true" else None
-        data = mythology.episode(kind, day, env.get("MYTH_TOPIC", ""), rewrite)
+        topic = env.get("MYTH_TOPIC", "")
+        if topic and not publishing:
+            data = mythology.episode(kind, day, topic, rewrite)
+        else:
+            data = next_episode(kind, day, topic, used, rewrite)
+        print("Selected episode:",data["title"], flush=True)
         mythology.render(data)
     elif kind in ("education", "random facts"):
         data = sample if mode == "demo" else generate()
@@ -202,4 +213,4 @@ if __name__ == "__main__":
         raise ValueError("Invalid dimensions, duration or audio sync")
     Path("script.json").write_text(json.dumps(data, indent=2))
     if mode in ("private", "public"):
-        upload(data, mode)
+        upload(data, mode, ledger)
