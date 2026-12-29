@@ -104,6 +104,8 @@ Repeated templated content may be ineligible for monetization.
 
 The default Kokoro voice changes tempo and pause length by scene. The final mix targets −16 LUFS with a −1.8 dBTP ceiling. Piper is the offline backup once models are cached. No extra account is required.
 
-For acting directions, add a Google AI Studio key as the Actions secret `GEMINI_TTS_KEY` and set variable `TTS_ENGINE=gemini`. Optional variables `TTS_VOICE` (default `Charon`) and `TTS_MODEL` (default `gemini-2.5-flash-preview-tts`) select a supported Google speech voice and model. This sends one request per scene including demos, subject to Google's charges and quotas. Preview before publishing. To disable it, unset TTS_ENGINE.
+For acting directions, add a Google AI Studio key as the Actions secret `GEMINI_TTS_KEY` and set variable `TTS_ENGINE=gemini`. Optional variables `TTS_VOICE` (default `Charon`) and `TTS_MODEL` (default `gemini-3.8-flash-lite-tts`, also used for the old 2.5 default) select a supported Google speech voice and model. This sends one request per video including demos, with up to two retries for transient failures, subject to Google's charges and quotas. Preview before publishing. To disable it, unset TTS_ENGINE.
 
 If a speech request fails the entire narration switches to Kokoro, then Piper. Check `narrator` and `delivery` in script.json to verify the actual result. These settings are independent of MYTH_AI and do not change game or education narration.
+
+Gemini uses the Interactions API with per-scene style directions. Scene captions follow quiet gaps estimated from audio energy and script lengths. These are approximate sentence boundaries. Failed alignment triggers a complete local re-render. Rate-limit diagnostics omit raw responses and credentials.

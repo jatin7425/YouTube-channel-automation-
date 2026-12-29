@@ -184,7 +184,8 @@ def render(data):
         with wave.open(wav) as sound:
             seconds=sound.getnframes()/sound.getframerate()
         pause=4 if "choices" in data and i==2 else 0
-        frames=math.ceil((seconds+pause+CUES[arc[i]][1])*24)
+        gap = 0 if data["narrator"] == "gemini" else CUES[arc[i]][1]
+        frames=math.ceil((seconds+pause+gap)*24)
         source=asset(key)
         if key in CATALOG:
             inputs=["-i",source]
