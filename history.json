@@ -61,5 +61,15 @@
     "time": "2026-12-31T20:57:08.484693+00:00",
     "visibility": "public",
     "video": "BmbG_GjFcyE"
+  },
+  "compare:The cost of knowledge": {
+    "status": "pending",
+    "mode": "public",
+    "run": "53201497184",
+    "subjects": [
+      "Odin",
+      "Prometheus"
+    ],
+    "time": "2027-01-01T21:22:27.359943+00:00"
   }
 }
